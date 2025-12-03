@@ -1,0 +1,142 @@
+<Window x:Class="SportComplexUI.PurchaseWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Membership Purchase | Microservice Comparison" 
+        Height="680" 
+        Width="800"
+        WindowStartupLocation="CenterScreen"
+        Background="#FFFFFF">
+
+    <Window.Resources>
+        <Color x:Key="ColorAccent">#1ABC9C</Color>
+        <Color x:Key="ColorAccentDark">#16A085</Color>
+        <Color x:Key="ColorSecondary">#3498DB</Color>
+        <Color x:Key="ColorSecondaryDark">#2980B9</Color>
+        <Color x:Key="ColorShadow">#AAAAAA</Color>
+        <Color x:Key="ColorText">#333333</Color>
+
+        <SolidColorBrush x:Key="AccentColor" Color="{StaticResource ColorAccent}"/>
+        <SolidColorBrush x:Key="AccentDarkColor" Color="{StaticResource ColorAccentDark}"/>
+        <SolidColorBrush x:Key="SecondaryColor" Color="{StaticResource ColorSecondary}"/>
+        <SolidColorBrush x:Key="SecondaryDarkColor" Color="{StaticResource ColorSecondaryDark}"/>
+        <SolidColorBrush x:Key="PrimaryTextColor" Color="{StaticResource ColorText}"/>
+        
+        <Style TargetType="{x:Type Control}">
+            <Setter Property="Height" Value="35"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Padding" Value="5"/>
+            <Setter Property="Margin" Value="0,5,0,5"/>
+            <Setter Property="BorderBrush" Value="#E0E0E0"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Background" Value="#F9F9F9"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+
+        <Style x:Key="ActionButtonStyle" TargetType="Button">
+            <Setter Property="Height" Value="50"/>
+            <Setter Property="FontSize" Value="16"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Margin" Value="0,15,0,0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" CornerRadius="6">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="{DynamicResource HoverColor}"/> 
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter Property="RenderTransform">
+                                    <Setter.Value><ScaleTransform ScaleX="0.98" ScaleY="0.98"/></Setter.Value>
+                                </Setter>
+                                <Setter Property="RenderTransformOrigin" Value="0.5,0.5"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="Effect">
+                <Setter.Value>
+                    <DropShadowEffect ShadowDepth="2" Direction="270" Color="{StaticResource ColorShadow}" Opacity="0.4" BlurRadius="4"/>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+    
+    <Grid Margin="30">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>    <RowDefinition Height="Auto"/>    <RowDefinition Height="Auto"/>    <RowDefinition Height="Auto"/>    <RowDefinition Height="*"/>       </Grid.RowDefinitions>
+        
+        <TextBlock Grid.Row="0" 
+                   Text="Microservice Comparison: Synchronous vs Asynchronous Purchase" 
+                   FontSize="22" FontWeight="SemiBold" Margin="0,0,0,20" 
+                   Foreground="{StaticResource PrimaryTextColor}"/>
+
+        <Grid Grid.Row="1" Margin="0,0,0,10">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="10"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <StackPanel Grid.Column="0">
+                <Label Content="Client (Customer ID):" FontWeight="Medium" Foreground="{StaticResource PrimaryTextColor}"/>
+                <ComboBox x:Name="comboCustomer" DisplayMemberPath="FullName" SelectedValuePath="Id"/>
+                
+                <Label Content="Membership Type:" FontWeight="Medium" Foreground="{StaticResource PrimaryTextColor}" Margin="0,10,0,0"/>
+                <TextBox x:Name="txtType" Text="Yearly VIP"/>
+                
+                <Label Content="Price (UAH):" FontWeight="Medium" Foreground="{StaticResource PrimaryTextColor}" Margin="0,10,0,0"/>
+                <TextBox x:Name="txtPrice" Text="4500.00"/>
+            </StackPanel>
+
+            <StackPanel Grid.Column="2">
+                <Label Content="Control Panel / Instructions:" FontWeight="Medium" Foreground="{StaticResource PrimaryTextColor}"/>
+                <Border BorderBrush="#E0E0E0" BorderThickness="1" Background="#F9F9F9" Padding="15" CornerRadius="4" MinHeight="160">
+                    <TextBlock TextWrapping="Wrap" Foreground="#666666">
+                        Select the client, membership type, and click one of the buttons to compare architectures:
+                        
+                        1. SYNC (REST): Blocks the client until notification is confirmed.
+                        2. ASYNC (RabbitMQ): Fast response, notification is sent in the background.
+                    </TextBlock>
+                </Border>
+            </StackPanel>
+        </Grid>
+        
+        <Grid Grid.Row="2" Margin="0,5,0,10">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="10"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            
+            <Button Grid.Column="0" Content="1. SYNC (CLASSIC REST)" Style="{StaticResource ActionButtonStyle}"
+                    Background="{StaticResource SecondaryColor}" 
+                    Click="PurchaseSync_Click">
+                <Button.Resources>
+                    <SolidColorBrush x:Key="HoverColor" Color="{StaticResource ColorSecondaryDark}"/>
+                </Button.Resources>
+            </Button>
+            
+            <Button Grid.Column="2" Content="2. ASYNC (EVENT-DRIVEN)" Style="{StaticResource ActionButtonStyle}"
+                    Background="{StaticResource AccentColor}" 
+                    Click="PurchaseAsync_Click">
+                <Button.Resources>
+                    <SolidColorBrush x:Key="HoverColor" Color="{StaticResource ColorAccentDark}"/>
+                </Button.Resources>
+            </Button>
+        </Grid>
+
+        <TextBlock Grid.Row="3" Text="SERVICE RESPONSE LOG (JSON):" FontWeight="Bold" Margin="0,10,0,5" 
+                   Foreground="{StaticResource PrimaryTextColor}"/>
+        
+        <Border Grid.Row="4" BorderBrush="#DDDDDD" BorderThickness="1" CornerRadius="4" Padding="5" Background="#F0F0F0">
+            <TextBox x:Name="txtResponse" IsReadOnly="True" VerticalScrollBarVisibility="Auto" 
+                     FontFamily="Consolas" FontSize="12" TextWrapping="Wrap" Background="#F0F0F0"/>
+        </Border>
+    </Grid>
+</Window>

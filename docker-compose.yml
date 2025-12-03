@@ -1,0 +1,76 @@
+version: '3.8'
+
+services:
+  # ------------------------------------------------------------------
+  # 1. RabbitMQ Service (Message Broker)
+  # ------------------------------------------------------------------
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    hostname: "rabbitmq"
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+    healthcheck:
+      test: ["CMD", "sh", "-c", "nc -z localhost 5672"] 
+      interval: 10s 
+      timeout: 5s 
+      retries: 10
+      start_period: 30s
+
+  # ------------------------------------------------------------------
+  # 2. Membership Service (Core, Producer) - port 5001
+  # ------------------------------------------------------------------
+  membershipservice:
+    build: 
+      context: .
+      dockerfile: MembershipService/Dockerfile
+    ports:
+      - "5001:5001"
+    environment:
+      RabbitMQ__Host: rabbitmq
+      NotificationAPI__Url: http://notificationapi:5003
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+
+  # ------------------------------------------------------------------
+  # 3. Reporting Service (SYNC client) - port 5002
+  # ------------------------------------------------------------------
+  reportingservice:
+    build:
+      context: .
+      dockerfile: ReportingService/Dockerfile
+    ports:
+      - "5002:5002"
+    environment:
+      MembershipService__Url: http://membershipservice:5001
+    depends_on:
+      - membershipservice
+
+  # ------------------------------------------------------------------
+  # 4. Notification API (SYNC endpoint) - port 5003
+  # ------------------------------------------------------------------
+  notificationapi:
+    build:
+      context: .
+      dockerfile: NotificationAPI/Dockerfile
+    ports:
+      - "5003:5003"
+    depends_on:
+      - membershipservice
+      
+  # ------------------------------------------------------------------
+  # 5. Notification Service (ASYNC Consumer)
+  # ------------------------------------------------------------------
+  notificationservice:
+    build:
+      context: .
+      dockerfile: NotificationService/Dockerfile
+    environment:
+      RabbitMQ__Host: rabbitmq
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
